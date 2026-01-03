@@ -1,0 +1,7 @@
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:21 +0530] "GET / HTTP/1.1" 302 - http-bio-8081-exec-1 772
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:21 +0530] "GET /login.jsp HTTP/1.1" 200 1392 http-bio-8081-exec-3 81
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:21 +0530] "GET /css/style.css HTTP/1.1" 404 977 http-bio-8081-exec-4 3
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:21 +0530] "GET /favicon.ico HTTP/1.1" 404 973 http-bio-8081-exec-5 1
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:31 +0530] "POST /LoginServlet HTTP/1.1" 500 4840 http-bio-8081-exec-6 12
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:43 +0530] "GET /login.jsp HTTP/1.1" 200 1392 http-bio-8081-exec-2 2
+0:0:0:0:0:0:0:1 - - [25/Oct/2025:09:06:43 +0530] "GET /css/style.css HTTP/1.1" 404 977 http-bio-8081-exec-8 3

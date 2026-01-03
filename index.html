@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shazam Clone - Audio Recognition System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎵 Harmony </h1>
+            <p class="subtitle">Professional Audio Recognition System with Real Fingerprinting</p>
+            <div class="theme-toggle">
+                <button id="theme-toggle" class="btn btn--outline btn--sm">🌙 Dark Mode</button>
+            </div>
+        </header>
+
+        <!-- System Status Banner -->
+        <div class="system-status card">
+            <div class="card__body">
+                <div class="status-grid">
+                    <div class="status-item">
+                        <span class="status-icon">🔊</span>
+                        <div>
+                            <div class="status-title">Audio System</div>
+                            <div id="audio-status" class="status-value">Ready</div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-icon">💾</span>
+                        <div>
+                            <div class="status-title">Database</div>
+                            <div id="db-status" class="status-value">Connected</div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-icon">⚡</span>
+                        <div>
+                            <div class="status-title">Processing</div>
+                            <div id="processing-status" class="status-value">Idle</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="dashboard-stats">
+            <div class="stat-card card">
+                <div class="stat-content">
+                    <div class="stat-icon">🎵</div>
+                    <div>
+                        <div class="stat-number" id="total-songs">0</div>
+                        <div class="stat-label">Songs in Database</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card card">
+                <div class="stat-content">
+                    <div class="stat-icon">🔍</div>
+                    <div>
+                        <div class="stat-number" id="total-fingerprints">0</div>
+                        <div class="stat-label">Total Fingerprints</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card card">
+                <div class="stat-content">
+                    <div class="stat-icon">📊</div>
+                    <div>
+                        <div class="stat-number" id="recognition-accuracy">0%</div>
+                        <div class="stat-label">Recognition Accuracy</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card card">
+                <div class="stat-content">
+                    <div class="stat-icon">⏱️</div>
+                    <div>
+                        <div class="stat-number" id="avg-processing">0ms</div>
+                        <div class="stat-label">Avg Processing Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Navigation -->
+        <div class="main-nav card">
+            <div class="card__body">
+                <div class="nav-buttons">
+                    <button id="nav-recognize" class="btn btn--primary nav-btn active">
+                        <span class="nav-icon">🎤</span>
+                        <span class="nav-text">Recognize Audio</span>
+                    </button>
+                    <button id="nav-manage" class="btn btn--secondary nav-btn">
+                        <span class="nav-icon">📁</span>
+                        <span class="nav-text">Manage Songs</span>
+                    </button>
+                    <button id="nav-database" class="btn btn--secondary nav-btn">
+                        <span class="nav-icon">💾</span>
+                        <span class="nav-text">Database Tools</span>
+                    </button>
+                    <button id="nav-analytics" class="btn btn--secondary nav-btn">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Analytics</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recognition Section -->
+        <div id="recognition-section" class="section active">
+            <!-- Real-time Status -->
+            <div class="status-bar card">
+                <div class="card__body">
+                    <div class="status-info">
+                        <div class="status-item">
+                            <span class="status-label">Current Status:</span>
+                            <span id="status-indicator" class="status status--info">Ready for Recognition</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Processing Stage:</span>
+                            <span id="algorithm-step" class="algorithm-step">Awaiting audio input...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Audio Level:</span>
+                            <div id="audio-level" class="audio-level-meter">
+                                <div class="level-bar"></div>
+                            </div>
+                            <span id="level-value" class="level-value">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audio Controls -->
+            <div class="audio-controls card">
+                <div class="card__header">
+                    <h3>Audio Input</h3>
+                    <div class="recording-indicator" id="recording-indicator">
+                        <span class="indicator-dot"></span>
+                        <span>Live Recognition</span>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="controls-grid">
+                        <div class="control-section">
+                            <button id="record-btn" class="btn btn--primary btn--lg record-btn">
+                                <span class="btn-icon">🎤</span>
+                                <span class="btn-text">Start Recording</span>
+                            </button>
+                            <div class="record-info">
+                                <div id="record-duration" class="record-duration">0:00</div>
+                                <div class="record-hint">Click to start live audio recognition</div>
+                            </div>
+                        <div class="audio-settings">
+                                <label class="form-label">
+                                    <input type="checkbox" id="auto-stop" checked>
+                                    Auto-stop after 30 seconds
+                                </label>
+                                <label class="form-label">
+                                    Priority:
+                                    <select id="priority-select" class="form-control">
+                                        <option value="low">Low</option>
+                                        <option value="standard" selected>Standard</option>
+                                        <option value="premium">Premium</option>
+                                        <option value="urgent">Urgent</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="divider">OR</div>
+                        <div class="control-section">
+                            <input type="file" id="file-input" accept="audio/wav" class="form-control file-input">
+                            <label for="file-input" class="btn btn--secondary btn--lg upload-btn">
+                                <span class="btn-icon">📁</span>
+                                <span class="btn-text">Upload Audio File</span>
+                            </label>
+                            <div class="upload-info">
+                                <div class="upload-hint">Supports MP3, WAV, M4A, AAC, FLAC</div>
+                                <div id="file-info" class="file-info hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Visualizations Grid -->
+            <div class="visualization-section">
+                <div class="section-header">
+                    <h3>Real-time Audio Analysis</h3>
+                    <div class="viz-controls">
+                        <button id="fullscreen-viz" class="btn btn--outline btn--sm">⛶ Fullscreen</button>
+                        <button id="export-viz" class="btn btn--outline btn--sm">📷 Export</button>
+                    </div>
+                </div>
+                
+                <div class="visualization-grid">
+                    <div class="viz-card card">
+                        <div class="card__header">
+                            <h4>Time Domain Waveform</h4>
+                            <div class="viz-info">
+                                <span id="waveform-info">Amplitude vs Time</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div class="canvas-container">
+                                <canvas id="waveform-canvas"></canvas>
+                                <div class="canvas-overlay" id="waveform-overlay">
+                                    <div class="overlay-content">
+                                        <div class="overlay-icon">🌊</div>
+                                        <div>Click "Start Recording" to see live waveform</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="viz-card card">
+                        <div class="card__header">
+                            <h4>Frequency Spectrogram</h4>
+                            <div class="viz-info">
+                                <span id="spectrogram-info">Frequency vs Time</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div class="canvas-container">
+                                <canvas id="spectrogram-canvas"></canvas>
+                                <div class="canvas-overlay" id="spectrogram-overlay">
+                                    <div class="overlay-content">
+                                        <div class="overlay-icon">🎨</div>
+                                        <div>Spectrogram shows frequency content over time</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="viz-card card">
+                        <div class="card__header">
+                            <h4>Peak Constellation</h4>
+                            <div class="viz-info">
+                                Peaks: <span id="peak-count" class="count-badge">0</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div class="canvas-container">
+                                <canvas id="constellation-canvas"></canvas>
+                                <div class="canvas-overlay" id="constellation-overlay">
+                                    <div class="overlay-content">
+                                        <div class="overlay-icon">⭐</div>
+                                        <div>Detected frequency peaks for fingerprinting</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="viz-card card">
+                        <div class="card__header">
+                            <h4>Hash Generation</h4>
+                            <div class="viz-info">
+                                Hashes: <span id="hash-count" class="count-badge">0</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div class="canvas-container">
+                                <canvas id="hash-canvas"></canvas>
+                                <div class="canvas-overlay" id="hash-overlay">
+                                    <div class="overlay-content">
+                                        <div class="overlay-icon">🔗</div>
+                                        <div>Fingerprint hashes from anchor-target pairs</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Processing Pipeline -->
+            <div class="processing-pipeline card">
+                <div class="card__header">
+                    <h3>Audio Processing Pipeline</h3>
+                    <div class="pipeline-status">
+                        <span id="pipeline-stage">Idle</span>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div id="algorithm-steps" class="steps-container"></div>
+                </div>
+            </div>
+
+            <!-- Recognition Results -->
+            <div id="results-section" class="results-section card hidden">
+                <div class="card__header">
+                    <h3>🎯 Recognition Results</h3>
+                    <div class="results-actions">
+                        <span id="results-count" class="results-count">0 matches found</span>
+                        <button id="save-results" class="btn btn--outline btn--sm">💾 Save Results</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div id="match-results" class="match-results"></div>
+                </div>
+            </div>
+
+            <!-- Recognition Queue -->
+            <div id="queue-section" class="queue-section card">
+                <div class="card__header">
+                    <h3>🔄 Recognition Queue</h3>
+                    <div class="queue-actions">
+                        <button id="clear-completed" class="btn btn--outline btn--sm">🗑️ Clear Completed</button>
+                        <button id="emergency-stop" class="btn btn--danger btn--sm">⏹️ Emergency Stop</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div id="recognition-queue" class="recognition-queue"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Song Management Section -->
+        <div id="manage-section" class="section">
+            <div class="section-header">
+                <h2>Song Database Management</h2>
+                <div class="section-actions">
+                    <button id="add-song-btn" class="btn btn--primary">➕ Add New Song</button>
+                    <button id="bulk-add-btn" class="btn btn--secondary">📚 Bulk Add</button>
+                    <button id="train-folder-btn" class="btn btn--secondary">📁 Train from Folder</button>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="search-filters card">
+                <div class="card__body">
+                    <div class="filter-row">
+                        <div class="search-box">
+                            <input type="text" id="search-songs" placeholder="Search songs, artists, albums..." class="form-control">
+                            <button id="clear-search" class="btn btn--outline btn--sm">✕</button>
+                        </div>
+                        <div class="filter-controls">
+                            <select id="genre-filter" class="form-control">
+                                <option value="">All Genres</option>
+                                <option value="Pop">Pop</option>
+                                <option value="Rock">Rock</option>
+                                <option value="Hip-Hop">Hip-Hop</option>
+                                <option value="Electronic">Electronic</option>
+                                <option value="Classical">Classical</option>
+                                <option value="Jazz">Jazz</option>
+                                <option value="Country">Country</option>
+                                <option value="R&B">R&B</option>
+                                <option value="Folk">Folk</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select id="sort-songs" class="form-control">
+                                <option value="title">Sort by Title</option>
+                                <option value="artist">Sort by Artist</option>
+                                <option value="year">Sort by Year</option>
+                                <option value="dateAdded">Sort by Date Added</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Songs List -->
+            <div id="songs-container" class="songs-container"></div>
+        </div>
+
+        <!-- Database Tools Section -->
+        <div id="database-section" class="section">
+            <div class="section-header">
+                <h2>Database Management Tools</h2>
+            </div>
+            
+            <div class="tools-grid">
+                <div class="tool-card card">
+                    <div class="card__header">
+                        <h3>📥 Export Database</h3>
+                    </div>
+                    <div class="card__body">
+                        <p>Export your complete song database with metadata and fingerprints for backup or sharing.</p>
+                        <div class="export-options">
+                            <label class="form-label">
+                                <input type="checkbox" id="include-fingerprints" checked>
+                                Include fingerprint data
+                            </label>
+                            <label class="form-label">
+                                <input type="checkbox" id="include-metadata" checked>
+                                Include song metadata
+                            </label>
+                        </div>
+                        <button id="export-db" class="btn btn--primary">📥 Export Database</button>
+                    </div>
+                </div>
+
+                <div class="tool-card card">
+                    <div class="card__header">
+                        <h3>📤 Import Database</h3>
+                    </div>
+                    <div class="card__body">
+                        <p>Import songs from a JSON database file. Duplicates will be automatically detected.</p>
+                        <input type="file" id="import-file" accept=".json" class="form-control file-input">
+                        <label for="import-file" class="btn btn--secondary">📤 Choose File</label>
+                        <div id="import-preview" class="import-preview hidden"></div>
+                    </div>
+                </div>
+
+                <div class="tool-card card">
+                    <div class="card__header">
+                        <h3>🔄 Database Maintenance</h3>
+                    </div>
+                    <div class="card__body">
+                        <p>Optimize and maintain your database for better performance.</p>
+                        <div class="maintenance-actions">
+                            <button id="optimize-db" class="btn btn--secondary">⚡ Optimize Database</button>
+                            <button id="rebuild-index" class="btn btn--secondary">🔧 Rebuild Hash Index</button>
+                            <button id="cleanup-db" class="btn btn--secondary">🧹 Clean Duplicates</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-card card">
+                    <div class="card__header">
+                        <h3>📊 Database Statistics</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="db-stats" class="db-stats">
+                            <div class="stat-row">
+                                <span class="stat-name">Total Songs:</span>
+                                <span id="stat-songs" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-name">Total Fingerprints:</span>
+                                <span id="stat-fingerprints" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-name">Unique Hashes:</span>
+                                <span id="stat-hashes" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-name">Database Size:</span>
+                                <span id="stat-size" class="stat-value">0 KB</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-name">Avg Fingerprints/Song:</span>
+                                <span id="stat-avg-fp" class="stat-value">0</span>
+                            </div>
+                        </div>
+                        <button id="refresh-stats" class="btn btn--outline btn--sm">🔄 Refresh</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics-section" class="section">
+            <div class="section-header">
+                <h2>Analytics & Performance Insights</h2>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="chart-card card">
+                    <div class="card__header">
+                        <h3>Recognition Accuracy Trend</h3>
+                        <div class="chart-controls">
+                            <select id="accuracy-timeframe" class="form-control">
+                                <option value="hour">Last Hour</option>
+                                <option value="day">Last 24 Hours</option>
+                                <option value="week">Last Week</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="accuracy-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card__header">
+                        <h3>Genre Distribution</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="genre-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card__header">
+                        <h3>Fingerprint Distribution by Frequency</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="fingerprint-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card__header">
+                        <h3>Performance Metrics</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="performance-metrics">
+                            <div class="metric">
+                                <div class="metric-icon">⏱️</div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="avg-processing-time">0ms</div>
+                                    <div class="metric-label">Average Processing</div>
+                                </div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-icon">🔍</div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="avg-fingerprints-metric">0</div>
+                                    <div class="metric-label">Avg Fingerprints/Song</div>
+                                </div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-icon">✅</div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="success-rate">0%</div>
+                                    <div class="metric-label">Success Rate</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recognition History -->
+            <div class="history-section card">
+                <div class="card__header">
+                    <h3>Recognition History</h3>
+                    <div class="history-controls">
+                        <button id="clear-history" class="btn btn--outline btn--sm">🗑️ Clear History</button>
+                        <button id="export-history" class="btn btn--outline btn--sm">📥 Export</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div id="recognition-history" class="recognition-history"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Settings Panel -->
+        <div class="settings-panel card">
+            <div class="card__header">
+                <h3>⚙️ Advanced Fingerprinting Settings</h3>
+                <button id="toggle-settings" class="btn btn--outline btn--sm">
+                    <span id="settings-toggle-text">Show Advanced</span>
+                </button>
+            </div>
+            <div class="card__body settings-body hidden" id="settings-body">
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="audio">Audio Processing</button>
+                    <button class="settings-tab" data-tab="fingerprint">Fingerprinting</button>
+                    <button class="settings-tab" data-tab="matching">Matching</button>
+                </div>
+
+                <div class="settings-content">
+                    <div id="audio-settings" class="settings-tab-content active">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="fft-size">FFT Size</label>
+                                <select id="fft-size" class="form-control">
+                                    <option value="1024">1024</option>
+                                    <option value="2048" selected>2048</option>
+                                    <option value="4096">4096</option>
+                                    <option value="8192">8192</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="hop-size">Hop Size</label>
+                                <input type="number" id="hop-size" value="512" min="128" max="2048" step="128" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="sample-rate">Sample Rate (Hz)</label>
+                                <select id="sample-rate" class="form-control">
+                                    <option value="22050">22050</option>
+                                    <option value="44100" selected>44100</option>
+                                    <option value="48000">48000</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="window-function">Window Function</label>
+                                <select id="window-function" class="form-control">
+                                    <option value="hamming" selected>Hamming</option>
+                                    <option value="hanning">Hanning</option>
+                                    <option value="blackman">Blackman</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fingerprint-settings" class="settings-tab-content">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="peak-threshold">Peak Threshold</label>
+                                <div class="slider-group">
+                                    <input type="range" id="peak-threshold" min="0.1" max="1.0" step="0.05" value="0.85" class="form-control">
+                                    <span id="threshold-value" class="slider-value">0.85</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="min-peak-distance">Min Peak Distance</label>
+                                <input type="number" id="min-peak-distance" value="5" min="1" max="20" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="max-peaks">Max Peaks per Window</label>
+                                <input type="number" id="max-peaks" value="10" min="5" max="50" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="fan-out">Fan-out Factor</label>
+                                <div class="slider-group">
+                                    <input type="range" id="fan-out" min="1" max="15" step="1" value="5" class="form-control">
+                                    <span id="fanout-value" class="slider-value">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="matching-settings" class="settings-tab-content">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="min-hash-matches">Min Hash Matches</label>
+                                <input type="number" id="min-hash-matches" min="1" max="50" value="5" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="time-tolerance">Time Tolerance (ms)</label>
+                                <input type="number" id="time-tolerance" min="50" max="500" value="100" step="10" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="confidence-threshold">Confidence Threshold</label>
+                                <div class="slider-group">
+                                    <input type="range" id="confidence-threshold" min="0.1" max="1.0" step="0.05" value="0.3" class="form-control">
+                                    <span id="confidence-value" class="slider-value">0.30</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="max-results">Max Results</label>
+                                <input type="number" id="max-results" min="1" max="20" value="5" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button id="reset-settings" class="btn btn--secondary">🔄 Reset to Defaults</button>
+                    <button id="save-settings" class="btn btn--primary">💾 Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <!-- Add/Edit Song Modal -->
+        <div id="song-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title">Add New Song</h3>
+                    <button id="close-modal" class="btn btn--outline btn--sm">✕</button>
+                </div>
+                <div class="modal-body">
+                    <form id="song-form" class="song-form">
+                        <div class="form-tabs">
+                            <button type="button" class="form-tab active" data-tab="basic">Basic Info</button>
+                            <button type="button" class="form-tab" data-tab="details">Details</button>
+                            <button type="button" class="form-tab" data-tab="audio">Audio File</button>
+                        </div>
+
+                        <div class="form-content">
+                            <div id="basic-info" class="form-tab-content active">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-title">Title *</label>
+                                        <input type="text" id="song-title" name="title" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-artist">Artist *</label>
+                                        <input type="text" id="song-artist" name="artist" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-album">Album</label>
+                                        <input type="text" id="song-album" name="album" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-year">Year</label>
+                                        <input type="number" id="song-year" name="year" class="form-control" min="1900" max="2030">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-genre">Genre</label>
+                                        <select id="song-genre" name="genre" class="form-control">
+                                            <option value="">Select Genre</option>
+                                            <option value="Pop">Pop</option>
+                                            <option value="Rock">Rock</option>
+                                            <option value="Hip-Hop">Hip-Hop</option>
+                                            <option value="Electronic">Electronic</option>
+                                            <option value="Classical">Classical</option>
+                                            <option value="Jazz">Jazz</option>
+                                            <option value="Country">Country</option>
+                                            <option value="R&B">R&B</option>
+                                            <option value="Folk">Folk</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-duration">Duration</label>
+                                        <input type="text" id="song-duration" name="duration" class="form-control" placeholder="3:45">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="details-info" class="form-tab-content">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-country">Country</label>
+                                        <input type="text" id="song-country" name="country" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-language">Language</label>
+                                        <input type="text" id="song-language" name="language" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-label">Record Label</label>
+                                        <input type="text" id="song-label" name="recordLabel" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="song-composer">Composer</label>
+                                        <input type="text" id="song-composer" name="composer" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="song-artwork">Artwork URL</label>
+                                    <input type="url" id="song-artwork" name="artworkUrl" class="form-control" placeholder="https://example.com/artwork.jpg">
+                                </div>
+                            </div>
+
+                            <div id="audio-info" class="form-tab-content">
+                                <div class="form-group">
+                                    <label class="form-label" for="song-audio">Audio File for Fingerprinting</label>
+                                    <input type="file" id="song-audio" name="audioFile" class="form-control" accept="audio/wav">
+                                    <div class="file-hint">
+                                        Upload a WAV audio file to automatically generate fingerprints for this song.
+                                        Only WAV files are supported for this demo.
+                                    </div>
+                                </div>
+                                
+                                <div id="fingerprint-progress" class="fingerprint-progress hidden">
+                                    <div class="progress-header">
+                                        <span class="progress-title">Generating Fingerprints...</span>
+                                        <span id="progress-percent" class="progress-percent">0%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div id="progress-fill" class="progress-fill"></div>
+                                    </div>
+                                    <div class="progress-details">
+                                        <div id="progress-stage" class="progress-stage">Initializing...</div>
+                                        <div id="progress-stats" class="progress-stats"></div>
+                                    </div>
+                                    <div id="fingerprint-preview" class="fingerprint-preview"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-song" class="btn btn--secondary">Cancel</button>
+                    <button type="submit" form="song-form" id="save-song" class="btn btn--primary">Save Song</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <span>Shazam Clone - Professional Audio Recognition System</span>
+                    <span>Built with advanced fingerprinting algorithms and real-time analysis</span>
+                </div>
+                <div class="footer-stats">
+                    <span id="footer-uptime">System Uptime: --</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
